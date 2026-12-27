@@ -11,15 +11,40 @@ def dashboard():
     conn = get_connection()
     try:
         cur = conn.cursor(dictionary=True)
+
         cur.execute(
             """
             SELECT u.id_number, u.full_name, u.email, t.registration_date, t.health_declaration
             FROM trainees t
             JOIN users u ON u.id_number = t.id_number
             WHERE t.is_approved = FALSE
+            ORDER BY t.registration_date DESC, u.full_name
             """
         )
         pending_trainees = cur.fetchall()
+
+        cur.execute(
+            """
+            SELECT u.id_number, u.full_name, u.email, t.is_approved, t.health_declaration,
+                   sp.plan_name, sp.start_date, sp.end_date,
+                   CASE
+                       WHEN sp.purchase_id IS NOT NULL AND sp.end_date >= CURDATE() THEN 'פעיל'
+                       WHEN sp.purchase_id IS NOT NULL THEN 'פג תוקף'
+                       ELSE 'ללא מנוי'
+                   END AS subscription_status
+            FROM trainees t
+            JOIN users u ON u.id_number = t.id_number
+            LEFT JOIN subscription_purchases sp ON sp.purchase_id = (
+                SELECT sp2.purchase_id
+                FROM subscription_purchases sp2
+                WHERE sp2.trainee_id = t.id_number
+                ORDER BY sp2.end_date DESC, sp2.purchase_id DESC
+                LIMIT 1
+            )
+            ORDER BY t.is_approved DESC, u.full_name
+            """
+        )
+        subscribers = cur.fetchall()
 
         cur.execute("SELECT plan_name, duration_months, current_price FROM subscription_plans ORDER BY duration_months")
         plans = cur.fetchall()
@@ -27,11 +52,31 @@ def dashboard():
         cur.execute("SELECT id_number, full_name, phone, removal_date FROM trainers ORDER BY removal_date IS NOT NULL, full_name")
         trainers = cur.fetchall()
 
-        cur.execute("SELECT type_name, difficulty_level, max_participants, price FROM special_workout_types")
+        cur.execute(
+            """
+            SELECT type_name, difficulty_level, max_participants, price
+            FROM special_workout_types
+            ORDER BY type_name
+            """
+        )
         special_types = cur.fetchall()
 
         cur.execute("SELECT slot_id, day_of_week, start_time, slot_category FROM fixed_slots ORDER BY slot_id")
         slots = cur.fetchall()
+
+        cur.execute(
+            """
+            SELECT w.workout_id, w.workout_date, fs.day_of_week, fs.start_time, fs.slot_category,
+                   tr.full_name AS trainer_name, sw.type_name AS special_type_name
+            FROM workouts w
+            JOIN fixed_slots fs ON fs.slot_id = w.slot_id
+            JOIN trainers tr ON tr.id_number = w.trainer_id
+            LEFT JOIN special_workouts sw ON sw.workout_id = w.workout_id
+            ORDER BY w.workout_date DESC, fs.start_time DESC
+            LIMIT 100
+            """
+        )
+        scheduled_workouts = cur.fetchall()
     finally:
         cur.close()
         conn.close()
@@ -39,10 +84,12 @@ def dashboard():
     return render_template(
         "admin_dashboard.html",
         pending_trainees=pending_trainees,
+        subscribers=subscribers,
         plans=plans,
         trainers=trainers,
         special_types=special_types,
         slots=slots,
+        scheduled_workouts=scheduled_workouts,
     )
 
 
@@ -66,6 +113,10 @@ def approve_trainee(trainee_id):
 def update_plan_price():
     plan_name = request.form.get("plan_name", "").strip()
     new_price = request.form.get("current_price", type=float)
+    if not plan_name or new_price is None or new_price < 0:
+        flash("מחיר מסלול לא תקין.", "danger")
+        return redirect(url_for("admin.dashboard"))
+
     conn = get_connection()
     try:
         cur = conn.cursor()
@@ -81,6 +132,40 @@ def update_plan_price():
     return redirect(url_for("admin.dashboard"))
 
 
+@admin_bp.route("/special-types/upsert", methods=["POST"])
+@roles_required("manager")
+def upsert_special_type():
+    type_name = request.form.get("type_name", "").strip()
+    difficulty_level = request.form.get("difficulty_level", type=int)
+    max_participants = request.form.get("max_participants", type=int)
+    price = request.form.get("price", type=float)
+
+    if not type_name or difficulty_level is None or max_participants is None or price is None:
+        flash("יש למלא את כל שדות סוג האימון המיוחד.", "danger")
+        return redirect(url_for("admin.dashboard"))
+
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT INTO special_workout_types (type_name, difficulty_level, max_participants, price)
+            VALUES (%s, %s, %s, %s)
+            ON DUPLICATE KEY UPDATE
+                difficulty_level = VALUES(difficulty_level),
+                max_participants = VALUES(max_participants),
+                price = VALUES(price)
+            """,
+            (type_name, difficulty_level, max_participants, price),
+        )
+        conn.commit()
+        flash("סוג האימון המיוחד נשמר/עודכן.", "success")
+    finally:
+        cur.close()
+        conn.close()
+    return redirect(url_for("admin.dashboard"))
+
+
 @admin_bp.route("/trainers/add", methods=["POST"])
 @roles_required("manager")
 def add_trainer():
@@ -88,6 +173,10 @@ def add_trainer():
     full_name = request.form.get("full_name", "").strip()
     phone = request.form.get("phone", "").strip()
     birth_date = request.form.get("birth_date", "").strip()
+    if not all([id_number, full_name, phone, birth_date]):
+        flash("יש למלא את כל פרטי המאמן.", "danger")
+        return redirect(url_for("admin.dashboard"))
+
     conn = get_connection()
     try:
         cur = conn.cursor()
@@ -123,6 +212,10 @@ def remove_trainer(trainer_id):
 def add_certification():
     trainer_id = request.form.get("trainer_id", "").strip()
     type_name = request.form.get("type_name", "").strip()
+    if not trainer_id or not type_name:
+        flash("יש לבחור מאמן וסוג אימון מיוחד.", "danger")
+        return redirect(url_for("admin.dashboard"))
+
     conn = get_connection()
     try:
         cur = conn.cursor()

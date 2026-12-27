@@ -19,6 +19,44 @@
               </form>
             </td>
           </tr>
+        {% else %}
+          <tr><td colspan="5">אין מתאמנים הממתינים לאישור.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>כל המנויים והמתאמנים</h3>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ת"ז</th>
+          <th>שם</th>
+          <th>אימייל</th>
+          <th>סטטוס אישור</th>
+          <th>הצהרת בריאות</th>
+          <th>מסלול</th>
+          <th>סטטוס מנוי</th>
+          <th>תוקף עד</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sub in subscribers %}
+          <tr>
+            <td>{{ sub.id_number }}</td>
+            <td>{{ sub.full_name }}</td>
+            <td>{{ sub.email }}</td>
+            <td>{{ "מאושר" if sub.is_approved else "ממתין" }}</td>
+            <td>{{ "כן" if sub.health_declaration else "לא" }}</td>
+            <td>{{ sub.plan_name or "—" }}</td>
+            <td>{{ sub.subscription_status }}</td>
+            <td>{{ sub.end_date or "—" }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">אין מתאמנים להצגה.</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -31,10 +69,38 @@
     <form method="post" action="{{ url_for('admin.update_plan_price') }}" class="form-grid">
       <input type="hidden" name="plan_name" value="{{ p.plan_name }}">
       <input type="text" value="{{ p.plan_name }}" disabled>
-      <input type="number" step="0.01" name="current_price" value="{{ p.current_price }}" required>
+      <input type="number" step="0.01" min="0" name="current_price" value="{{ p.current_price }}" required>
       <button class="btn" type="submit">עדכון מחיר</button>
     </form>
   {% endfor %}
+</div>
+
+<div class="card">
+  <h3>יצירה ועדכון סוגי אימונים מיוחדים</h3>
+  <form method="post" action="{{ url_for('admin.upsert_special_type') }}" class="form-grid">
+    <input type="text" name="type_name" placeholder="שם סוג האימון" required>
+    <input type="number" name="difficulty_level" min="1" max="5" placeholder="רמת קושי (1-5)" required>
+    <input type="number" name="max_participants" min="1" max="20" placeholder="מקסימום משתתפים (1-20)" required>
+    <input type="number" step="0.01" min="0" name="price" placeholder="מחיר" required>
+    <button class="btn" type="submit">שמירה / עדכון</button>
+  </form>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>שם</th><th>רמת קושי</th><th>מקס׳ משתתפים</th><th>מחיר</th></tr></thead>
+      <tbody>
+        {% for st in special_types %}
+          <tr>
+            <td>{{ st.type_name }}</td>
+            <td>{{ st.difficulty_level }}</td>
+            <td>{{ st.max_participants }}</td>
+            <td>{{ st.price }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4">אין סוגי אימונים מיוחדים להצגה.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <div class="card">
@@ -108,5 +174,37 @@
     </select>
     <button class="btn" type="submit">שבץ אימון</button>
   </form>
+</div>
+
+<div class="card">
+  <h3>לוח האימונים המשובצים</h3>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>תאריך</th>
+          <th>יום</th>
+          <th>שעה</th>
+          <th>קטגוריה</th>
+          <th>סוג מיוחד</th>
+          <th>מאמן</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for w in scheduled_workouts %}
+          <tr>
+            <td>{{ w.workout_date }}</td>
+            <td>{{ w.day_of_week }}</td>
+            <td>{{ w.start_time }}</td>
+            <td>{{ w.slot_category }}</td>
+            <td>{{ w.special_type_name or "—" }}</td>
+            <td>{{ w.trainer_name }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6">אין אימונים משובצים להצגה.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}
