@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}דוחות — FITTAU{% endblock %}
+{% block content %}
+<div class="card">
+  <h3>דוח 1: תפוסה לפי מועד קבוע</h3>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>יום</th><th>שעה</th><th>קטגוריה</th><th>אימונים שהסתיימו</th><th>ממוצע משתתפים</th></tr></thead>
+      <tbody>
+        {% for r in report_1 %}
+          <tr><td>{{ r.day_of_week }}</td><td>{{ r.start_time }}</td><td>{{ r.slot_category }}</td><td>{{ r.completed_workouts }}</td><td>{{ r.avg_participants_per_workout }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>דוח 2: העדפות מתאמנים לפי קבוצת גיל</h3>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>קבוצת גיל</th><th>מתאמנים</th><th>הרשמות פעילות</th><th>מיוחדים</th><th>בוקר</th><th>צהריים</th><th>ערב</th><th>תשלומים נוספים</th></tr></thead>
+      <tbody>
+        {% for r in report_2 %}
+          <tr><td>{{ r.age_group }}</td><td>{{ r.unique_trainees }}</td><td>{{ r.total_active_registrations }}</td><td>{{ r.special_workout_registrations }}</td><td>{{ r.morning_registrations }}</td><td>{{ r.afternoon_registrations }}</td><td>{{ r.evening_registrations }}</td><td>{{ r.total_additional_payments }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>דוח 3: ביצועי מאמנים</h3>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>ת"ז</th><th>מאמן</th><th>רגילים</th><th>הרשמות רגילים</th><th>מיוחדים</th><th>הרשמות מיוחדים</th></tr></thead>
+      <tbody>
+        {% for r in report_3 %}
+          <tr><td>{{ r.trainer_id }}</td><td>{{ r.trainer_name }}</td><td>{{ r.regular_workouts_delivered }}</td><td>{{ r.active_registrations_regular }}</td><td>{{ r.special_workouts_delivered }}</td><td>{{ r.active_registrations_special }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>דוח 4: אימונים מיוחדים ותשלומים נוספים</h3>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>ת"ז</th><th>מתאמן</th><th>חודש</th><th>פעילים</th><th>חינמיים</th><th>בתשלום (כולל ביטולים)</th><th>סה"כ תשלום</th></tr></thead>
+      <tbody>
+        {% for r in report_4 %}
+          <tr><td>{{ r.trainee_id }}</td><td>{{ r.trainee_name }}</td><td>{{ r.workout_month }}</td><td>{{ r.active_special_registrations }}</td><td>{{ r.free_active_registrations }}</td><td>{{ r.paid_registrations_including_cancelled }}</td><td>{{ r.total_additional_payment }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3>דוח 5: סיכום יומי</h3>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>תאריך</th><th>אימונים שהסתיימו</th><th>הרשמות פעילות</th><th>ביטולים</th><th>תשלומים נוספים</th></tr></thead>
+      <tbody>
+        {% for r in report_5 %}
+          <tr><td>{{ r.workout_date }}</td><td>{{ r.completed_workouts }}</td><td>{{ r.active_registrations }}</td><td>{{ r.cancelled_registrations }}</td><td>{{ r.total_additional_payments }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

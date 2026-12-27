@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}לוח אימונים — FITTAU{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>לוח אימונים (14 הימים הקרובים)</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>תאריך</th><th>יום</th><th>שעה</th><th>סוג</th><th>מאמן</th><th>תפוסה</th><th>סטטוס</th><th>פעולה</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for w in workouts %}
+          <tr>
+            <td>{{ w.workout_date }}</td>
+            <td>{{ w.day_of_week }}</td>
+            <td>{{ w.start_time }}</td>
+            <td>{{ w.special_type if w.special_type else w.slot_category }}</td>
+            <td>{{ w.trainer_name }}</td>
+            <td>{{ w.active_count }} / {{ w.capacity }}</td>
+            <td>{{ w.reg_status if w.reg_status else "לא רשום" }}</td>
+            <td>
+              {% if w.reg_status == "Active" %}
+                <form method="post" action="{{ url_for('trainee.cancel_workout', workout_id=w.workout_id) }}">
+                  <button class="btn btn-secondary" type="submit">ביטול</button>
+                </form>
+              {% elif not w.reg_status %}
+                <form method="post" action="{{ url_for('trainee.book_workout', workout_id=w.workout_id) }}" style="display:flex;gap:6px;align-items:center;">
+                  {% if w.slot_category == "Special" %}
+                    <label style="font-size:0.8rem;"><input type="checkbox" name="confirm_paid" value="1" style="width:auto;"> אישור תשלום ({{ w.special_price }})</label>
+                  {% endif %}
+                  <button class="btn" type="submit">הרשמה</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

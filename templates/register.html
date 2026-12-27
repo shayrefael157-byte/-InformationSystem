@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}הרשמה — FITTAU{% endblock %}
+{% block content %}
+<div class="card" style="max-width:640px;margin:auto;">
+  <h2>הרשמת מתאמן חדש</h2>
+  <form method="post">
+    <div class="form-grid">
+      <input type="text" name="id_number" maxlength="9" placeholder="תעודת זהות" required>
+      <input type="text" name="full_name" placeholder="שם מלא" required>
+      <input type="text" name="phone" placeholder="טלפון" required>
+      <input type="date" name="birth_date" required>
+      <input type="email" name="email" placeholder="אימייל" required>
+      <input type="password" name="password" placeholder="סיסמה (לפחות 6 תווים)" required>
+      <input type="text" name="city" placeholder="עיר" required>
+      <input type="text" name="street" placeholder="רחוב" required>
+      <input type="text" name="house_number" placeholder="מספר בית" required>
+    </div>
+    <label style="display:block;margin-bottom:12px;">
+      <input type="checkbox" name="health_declaration" style="width:auto;">
+      אני חותם/ת על הצהרת בריאות
+    </label>
+    <button class="btn" type="submit">שליחת הרשמה</button>
+  </form>
+</div>
+{% endblock %}

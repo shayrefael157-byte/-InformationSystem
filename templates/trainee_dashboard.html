@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}האזור שלי — FITTAU{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>שלום, {{ user.full_name }}</h2>
+  <p>הצהרת בריאות: {{ "מאושרת" if user.health_declaration else "לא מאושרת" }} | סטטוס חשבון: {{ "מאושר" if user.is_approved else "ממתין" }}</p>
+</div>
+
+<div class="card">
+  <h3>רכישת מנוי</h3>
+  <form method="post" action="{{ url_for('trainee.subscribe') }}" class="form-grid">
+    <select name="plan_name" required>
+      {% for p in plans %}
+        <option value="{{ p.plan_name }}">{{ p.plan_name }} ({{ p.duration_months }} חודשים — {{ p.current_price }} ש"ח)</option>
+      {% endfor %}
+    </select>
+    <button class="btn" type="submit">רכישה</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>היסטוריית רכישות מנוי</h3>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>מסלול</th><th>תאריך התחלה</th><th>תאריך סיום</th><th>סכום ששולם</th></tr>
+      </thead>
+      <tbody>
+        {% for row in purchases %}
+          <tr>
+            <td>{{ row.plan_name }}</td>
+            <td>{{ row.start_date }}</td>
+            <td>{{ row.end_date }}</td>
+            <td>{{ row.amount_paid }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

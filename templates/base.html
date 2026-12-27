@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FITTAU{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">FITTAU</div>
+    <nav class="nav">
+      {% if session.get("user_id") %}
+        <span class="user-chip">{{ session.get("full_name") }}</span>
+        {% if session.get("role") == "manager" %}
+          <a href="{{ url_for('admin.dashboard') }}">ניהול</a>
+          <a href="{{ url_for('admin.reports') }}">דוחות</a>
+        {% else %}
+          <a href="{{ url_for('trainee.dashboard') }}">האזור שלי</a>
+          <a href="{{ url_for('trainee.schedule') }}">לוח אימונים</a>
+        {% endif %}
+        <a href="{{ url_for('auth.logout') }}">התנתקות</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">התחברות</a>
+        <a href="{{ url_for('auth.register') }}">הרשמה</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alerts">
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }}">{{ msg }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

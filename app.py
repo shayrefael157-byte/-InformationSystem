@@ -1,13 +1,25 @@
 import os
-from flask import Flask
+from flask import Flask, redirect, url_for
+from auth_routes import auth_bp
+from trainee_routes import trainee_bp
+from admin_routes import admin_bp
 from db import get_db_connection
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-in-azure")
 
+app.register_blueprint(auth_bp)
+app.register_blueprint(trainee_bp)
+app.register_blueprint(admin_bp)
+
 
 @app.route("/")
 def home():
+    return redirect(url_for("auth.login"))
+
+
+@app.route("/health")
+def health():
     conn = None
     cursor = None
     try:
