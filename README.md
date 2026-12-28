@@ -20,8 +20,8 @@
 | :--- | :--- | :--- | :--- |
 | מנהל | Dana Admin | `dana.admin@fittau.co.il` | `Fittau123!` |
 | מנהל | Alon Admin | `alon.admin@fittau.co.il` | `Fittau123!` |
-| מתאמן | Hila Gabay | `trainee11@fittau.co.il` | `Trainee1#2026` |
-| מתאמן | Daniel Hadad | `trainee31@fittau.co.il` | `Trainee2#2026` |
+| מתאמן | Hila Gabay | `trainee11@fittau.co.il` | `Trainee2#2026` |
+| מתאמן | Daniel Hadad | `trainee31@fittau.co.il` | `Trainee1#2026` |
 
 ## פונקציונליות עיקרית
 * **משתמשים והתחברות:** הרשמת מתאמן חדש, חיווי על המתנה לאישור מנהל, התחברות והתנתקות.
