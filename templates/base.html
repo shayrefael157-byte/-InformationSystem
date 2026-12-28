@@ -25,10 +25,16 @@
         {% if session.get('role') == 'manager' %}
           <a href="{{ url_for('admin.dashboard') }}">דשבורד ניהול</a>
           <a href="{{ url_for('admin.reports') }}">דוחות ניהוליים</a>
+        {% elif session.get('user_id') %}
+          <a href="/trainee/dashboard">אזור אישי ומנוי</a>
+          <a href="/trainee/schedule">לוח אימונים והרשמה</a>
+          <a href="/trainee/my-workouts">האימונים שלי</a>
         {% endif %}
+
         {% if session.get('user_id') %}
           <a class="btn-nav-outline" href="/logout">התנתקות</a>
         {% else %}
+          <a href="/register">הרשמה</a>
           <a class="btn-nav-outline" href="/login">התחברות</a>
         {% endif %}
       </nav>
